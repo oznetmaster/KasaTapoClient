@@ -122,8 +122,8 @@ public sealed partial class KasaDevice
 			{
 				_smartComponentVersions = parsedResponse.ComponentVersions;
 				ApplyParsedStateCore (state);
+				_smartResponse = parsedResponse;
 			});
-		_smartResponse = parsedResponse;
 		}
 
 	private async Task<List<KasaResponseParser.SmartMethodResponseDto>> ReadSmartCoreAsync (

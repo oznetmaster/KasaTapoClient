@@ -11,6 +11,14 @@ TP-Link, Kasa, and Tapo are trademarks of their respective owners. This project 
 
 See [CHANGELOG.md](https://github.com/oznetmaster/KasaTapoClient/blob/main/CHANGELOG.md) for a summary of all release history, or the [GitHub releases](https://github.com/oznetmaster/KasaTapoClient/releases) page for full per-version details and build assets.
 
+## Changes in 2.3.0
+
+- Report SMART hub-child availability through `ChildDevice.IsAvailable`.
+- Fail fast with `DeviceUnavailableException` when writing to a child the hub reports offline or omits from a complete list. A listed child with unknown status remains writable.
+- Refresh the hub to pick up a child returning online before retrying a write.
+
+See the [2.3.0 release notes](release-notes/v2.3.0.md).
+
 ## Changes in 2.2.0
 
 - Typed standalone plug state reads without refreshing energy or other modules.
@@ -47,6 +55,7 @@ Use these operations for standalone plugs. Handle a missing state (`null`) as un
 - Host, light, child-device, and effect control where supported
 - Double-click enable/disable on Tapo button child devices (S200B and similar) via `SetChildDoubleClickEnabledAsync`
 - Sensor reporting-interval configuration on Tapo hub child sensors via `SetChildReportIntervalAsync`
+- Hub-child availability via `ChildDevice.IsAvailable`. Writes throw `DeviceUnavailableException` before sending when the hub reports the child offline or a complete child list omits it. An unrecognized or omitted status on a listed child leaves its availability unknown and allows writes.
 - Optional live device tests and Benchmark.NET suites for transport and latency analysis
 - TPAP keepalive support to reduce reconnect penalties after long idle periods
 - Per-device operation serialization so concurrent commands, refreshes, and child operations against one physical endpoint run one-at-a-time

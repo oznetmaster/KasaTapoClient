@@ -90,7 +90,7 @@ internal static partial class KasaResponseParser
 				}
 			else if (string.Equals (method, KasaCommands.SMART_GET_CHILD_DEVICE_LIST_METHOD, StringComparison.Ordinal))
 				{
-				childDeviceListResult = resultObject as SmartEnvelopeResultDto;
+				childDeviceListResult = responseObject.ErrorCode is null or 0 ? resultObject as SmartEnvelopeResultDto : null;
 				}
 			else if (string.Equals (method, KasaCommands.SMART_GET_CHILD_DEVICE_COMPONENT_LIST_METHOD, StringComparison.Ordinal))
 				{
@@ -186,8 +186,11 @@ internal static partial class KasaResponseParser
 
 	internal static SmartChildDeviceListDto? ParseSmartChildDeviceListPage (string responseJson)
 		{
-		SmartEnvelopeResultDto? page = WireJson.Read<SmartEnvelopeDto> (responseJson).Result;
-		return page?.ChildDeviceList is List<SmartChildDeviceDto> children ? new SmartChildDeviceListDto (children, page.Sum, page.StartIndex) : null;
+		ResponseEnvelope<SmartEnvelopeResultDto> response = WireJson.Read<ResponseEnvelope<SmartEnvelopeResultDto>> (responseJson);
+		SmartEnvelopeResultDto? page = response.Result;
+		return response.ErrorCode is null or 0 && page?.ChildDeviceList is List<SmartChildDeviceDto> children
+			? new SmartChildDeviceListDto (children, page.Sum, page.StartIndex)
+			: null;
 		}
 
 	internal static IReadOnlyDictionary<string, object> ParseSmartModuleResults (string responseJson)

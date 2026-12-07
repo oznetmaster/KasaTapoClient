@@ -19,7 +19,7 @@ namespace KasaTapoClient;
 public sealed partial class KasaDevice : IDisposable
 	{
 	private readonly IDeviceTransport _transport;
-	private KasaResponseParser.SmartParsedResponse? _smartResponse;
+	private volatile KasaResponseParser.SmartParsedResponse? _smartResponse;
 	private readonly AsyncOperationGate _operations;
 	private const int SMART_UNKNOWN_METHOD_ERROR = -1002;
 	private const int SMART_PARAMETERS_ERROR = -1008;
@@ -810,6 +810,7 @@ public sealed partial class KasaDevice : IDisposable
 	/// <param name="childDeviceId">The child device identifier.</param>
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	public Task TurnChildOnAsync (string childDeviceId, CancellationToken cancellationToken = default) =>
 		SetChildRelayStateAsync (childDeviceId, true, cancellationToken);
 
@@ -819,6 +820,7 @@ public sealed partial class KasaDevice : IDisposable
 	/// <param name="childDeviceId">The child device identifier.</param>
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	public Task TurnChildOffAsync (string childDeviceId, CancellationToken cancellationToken = default) =>
 		SetChildRelayStateAsync (childDeviceId, false, cancellationToken);
 
@@ -830,6 +832,7 @@ public sealed partial class KasaDevice : IDisposable
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
 	/// <exception cref="InvalidOperationException">Thrown when the child device was not found.</exception>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	/// <exception cref="NotSupportedException">Thrown when the child device does not report double-click support.</exception>
 	public Task SetChildDoubleClickEnabledAsync (string childDeviceId, bool enabled, CancellationToken cancellationToken = default) =>
 		RunDeviceOperationAsync (ct => SetChildDoubleClickEnabledCoreAsync (childDeviceId, enabled, ct), cancellationToken);
@@ -843,6 +846,7 @@ public sealed partial class KasaDevice : IDisposable
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="reportIntervalSeconds"/> is not positive.</exception>
 	/// <exception cref="InvalidOperationException">Thrown when the child device was not found.</exception>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	/// <exception cref="NotSupportedException">Thrown when the child device does not report a configurable report interval.</exception>
 	public Task SetChildReportIntervalAsync (string childDeviceId, int reportIntervalSeconds, CancellationToken cancellationToken = default) =>
 		RunDeviceOperationAsync (ct => SetChildReportIntervalCoreAsync (childDeviceId, reportIntervalSeconds, ct), cancellationToken);

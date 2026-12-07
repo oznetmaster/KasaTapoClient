@@ -1294,6 +1294,12 @@ public sealed class ChildDevice
 	public bool? IsOn => Info?.IsOn;
 
 	/// <summary>
+	/// Gets the availability reported by the hub on its latest refresh.
+	/// </summary>
+	/// <value><see langword="true" /> when the hub reports the child online. <see langword="false" /> when the hub reports the child offline or a complete list omits it. Otherwise, <see langword="null" />.</value>
+	public bool? IsAvailable => _parent.GetChildAvailability (Id);
+
+	/// <summary>
 	/// Gets the latest child features.
 	/// </summary>
 	/// <value>The latest child features.</value>
@@ -1654,6 +1660,7 @@ public sealed class ChildDevice
 	/// </summary>
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	public Task TurnOnAsync (CancellationToken cancellationToken = default) => _parent.TurnChildOnAsync (Id, cancellationToken);
 
 	/// <summary>
@@ -1661,6 +1668,7 @@ public sealed class ChildDevice
 	/// </summary>
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	public Task TurnOffAsync (CancellationToken cancellationToken = default) => _parent.TurnChildOffAsync (Id, cancellationToken);
 
 	/// <summary>
@@ -1669,6 +1677,7 @@ public sealed class ChildDevice
 	/// <param name="enabled">Whether double-click reporting should be enabled.</param>
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	public Task SetDoubleClickEnabledAsync (bool enabled, CancellationToken cancellationToken = default) =>
 		_parent.SetChildDoubleClickEnabledAsync (Id, enabled, cancellationToken);
 
@@ -1678,6 +1687,7 @@ public sealed class ChildDevice
 	/// <param name="reportIntervalSeconds">The reporting interval in seconds. Must be positive.</param>
 	/// <param name="cancellationToken">The cancellation token for the operation.</param>
 	/// <returns>A task that completes when the child device and parent state have been refreshed.</returns>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or no longer lists it.</exception>
 	public Task SetReportIntervalAsync (int reportIntervalSeconds, CancellationToken cancellationToken = default) =>
 		_parent.SetChildReportIntervalAsync (Id, reportIntervalSeconds, cancellationToken);
 	}

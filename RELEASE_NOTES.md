@@ -1,10 +1,9 @@
-# KasaTapoClient 2.2.2
+# KasaTapoClient 2.3.0
 
-- When a SMART refresh batch times out, retry its reads individually. The device instance keeps using individual core reads on later polls, avoiding a repeated timeout. Caller cancellation still stops the refresh.
-- Discover outlets during the first refresh of SMART strips such as the Tapo P300. If a later page is missing, keep the previously published outlet list and report the refresh failure.
+- `ChildDevice.IsAvailable` reports whether a SMART hub lists a child as online or offline. A complete list that omits the child reports it unavailable. Missing or unrecognized availability information is represented as `null`.
+- Writes to a child the hub has confirmed unavailable fail locally with `DeviceUnavailableException`. The exception derives from `InvalidOperationException`, so existing handlers for that type still apply. Writes can resume after the hub reports the child back online.
+- A hub refresh skips optional detail requests for children already reported offline. Failed or incomplete child-list reads cannot confirm a removal.
 
-This patch preserves the public API, runtime dependencies, and support for .NET 10 and .NET Framework 4.7.2. The release also includes a separate portable symbol package.
+The release targets .NET 10 and .NET Framework 4.7.2 and includes matching portable symbols. Regression tests use simulated SMART hub responses and cover offline writes, removal, recovery, unknown status and failed child-list reads.
 
-Validation passed on the workstation with 180 offline tests per framework and on Crestron processor Mono with all 180 offline tests. The timeout regressions used simulated SMART responses. [Validation record](https://github.com/oznetmaster/KasaTapoClient/blob/v2.2.2/release-validation/v2.2.2.json)
-
-Upstream reference [python-kasa #1759](https://github.com/python-kasa/python-kasa/pull/1759).
+[Upstream behavior reference](https://github.com/python-kasa/python-kasa/pull/1830).

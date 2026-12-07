@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 Dated entries record shipped features, fixes, compatibility and runtime dependency changes; an Unreleased entry describes the next prepared version. See [development and validation history](DEVELOPMENT-HISTORY.md) for tests, CI, build tooling and work not yet released.
 
+## [2.3.0](https://github.com/oznetmaster/KasaTapoClient/releases/tag/v2.3.0) — 2026-12-07
+
+- Expose SMART hub-child availability through `ChildDevice.IsAvailable`. Unknown status is nullable.
+- Reject writes locally with `DeviceUnavailableException` when the hub confirms a child is offline or a complete list omits it. Normal writes resume when the hub reports the child online.
+- Skip optional detail requests for children the hub already reports offline.
+
+See the [release notes](release-notes/v2.3.0.md).
+
 ## [2.2.2](https://github.com/oznetmaster/KasaTapoClient/releases/tag/v2.2.2) — 2026-11-22
 
 - Recover from a timed-out SMART refresh batch by retrying its reads individually and using individual core reads for that device on subsequent refreshes.

@@ -53,10 +53,7 @@ public sealed partial class KasaDevice
 
 	private async Task SetChildRelayStateCoreAsync (string childDeviceId, bool isOn, CancellationToken cancellationToken)
 		{
-		if (GetChild (childDeviceId) is null)
-			{
-			throw new InvalidOperationException ($"The child device '{childDeviceId}' was not found on '{Host}'.");
-			}
+		EnsureChildCanReceiveWrite (childDeviceId);
 
 		await ExecuteCommandCoreAsync (KasaTapoClient.Internal.KasaCommands.CreateSetChildRelayStateCommand (childDeviceId, isOn), cancellationToken).ConfigureAwait (false);
 		await UpdateCoreAsync (cancellationToken).ConfigureAwait (false);
@@ -64,10 +61,7 @@ public sealed partial class KasaDevice
 
 	private async Task SetChildDoubleClickEnabledCoreAsync (string childDeviceId, bool enabled, CancellationToken cancellationToken)
 		{
-		if (GetChild (childDeviceId) is null)
-			{
-			throw new InvalidOperationException ($"The child device '{childDeviceId}' was not found on '{Host}'.");
-			}
+		EnsureChildCanReceiveWrite (childDeviceId);
 
 		if (GetChildState (childDeviceId)?.DoubleClickInfo?.Enable is null)
 			{
@@ -90,10 +84,7 @@ public sealed partial class KasaDevice
 			throw new ArgumentOutOfRangeException (nameof (reportIntervalSeconds), reportIntervalSeconds, "The report interval must be a positive number of seconds.");
 			}
 
-		if (GetChild (childDeviceId) is null)
-			{
-			throw new InvalidOperationException ($"The child device '{childDeviceId}' was not found on '{Host}'.");
-			}
+		EnsureChildCanReceiveWrite (childDeviceId);
 
 		if (GetChildState (childDeviceId)?.ReportInterval is null)
 			{

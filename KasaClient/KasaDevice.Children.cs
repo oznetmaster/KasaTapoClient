@@ -26,8 +26,14 @@ public sealed partial class KasaDevice
 			}
 
 		Dictionary<string, KasaResponseParser.SmartChildDeviceDto>? childOverrides = null;
+		bool isHub = KasaResponseParser.DetermineSmartDeviceType (parsedResponse) == DeviceType.Hub;
 		foreach (KasaResponseParser.SmartChildDeviceDto child in children)
 			{
+			if (isHub && GetReportedChildAvailability (child) == false)
+				{
+				continue;
+				}
+
 				if (child.DeviceId is not string childDeviceId || string.IsNullOrWhiteSpace (childDeviceId))
 					{
 					continue;
@@ -122,9 +128,56 @@ public sealed partial class KasaDevice
 
 	internal KasaResponseParser.SmartChildDeviceDto? GetChildState (string childDeviceId)
 		{
-		if (_smartResponse is null) return null;
-		if (_smartResponse.ChildOverrides.TryGetValue (childDeviceId, out KasaResponseParser.SmartChildDeviceDto? child)) return child;
-		return _smartResponse.ChildDeviceList?.ChildDevices.FirstOrDefault (candidate => string.Equals (candidate.DeviceId, childDeviceId, StringComparison.OrdinalIgnoreCase));
+		KasaResponseParser.SmartParsedResponse? response = _smartResponse;
+		if (response is null) return null;
+		if (response.ChildOverrides.TryGetValue (childDeviceId, out KasaResponseParser.SmartChildDeviceDto? child)) return child;
+		return response.ChildDeviceList?.ChildDevices.FirstOrDefault (candidate => string.Equals (candidate.DeviceId, childDeviceId, StringComparison.OrdinalIgnoreCase));
+		}
+
+	internal bool? GetChildAvailability (string childDeviceId)
+		{
+		KasaResponseParser.SmartParsedResponse? response = _smartResponse;
+		if (response?.ChildDeviceList is not { } childList
+			|| KasaResponseParser.DetermineSmartDeviceType (response) != DeviceType.Hub)
+			{
+			return null;
+			}
+
+		KasaResponseParser.SmartChildDeviceDto? child = childList.ChildDevices.FirstOrDefault (
+			candidate => string.Equals (candidate.DeviceId, childDeviceId, StringComparison.OrdinalIgnoreCase));
+		if (child is not null)
+			{
+			return GetReportedChildAvailability (child);
+			}
+
+		// Only a complete list can establish that the hub no longer lists a child.
+		var ids = new HashSet<string> (StringComparer.OrdinalIgnoreCase);
+		bool complete = childList.StartIndex is null or 0
+			&& (childList.Sum is null || childList.Sum == childList.ChildDevices.Count)
+			&& childList.ChildDevices.All (candidate => !string.IsNullOrWhiteSpace (candidate.DeviceId) && ids.Add (candidate.DeviceId!));
+		return complete ? false : null;
+		}
+
+	private static bool? GetReportedChildAvailability (KasaResponseParser.SmartChildDeviceDto child)
+		{
+		string? status = child.Status?.Trim ();
+		if (string.Equals (status, "online", StringComparison.OrdinalIgnoreCase)) return true;
+		if (string.Equals (status, "offline", StringComparison.OrdinalIgnoreCase)) return false;
+		return null;
+		}
+
+	private void EnsureChildCanReceiveWrite (string childDeviceId)
+		{
+		ChildDeviceInfo? child = GetChild (childDeviceId);
+		if (GetChildAvailability (childDeviceId) == false)
+			{
+			throw new DeviceUnavailableException (childDeviceId, Host);
+			}
+
+		if (child is null)
+			{
+			throw new InvalidOperationException ($"The child device '{childDeviceId}' was not found on '{Host}'.");
+			}
 		}
 
 	internal IReadOnlyList<string> GetSupportedChildSetupCategories () =>
