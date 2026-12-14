@@ -82,8 +82,8 @@ internal sealed class SmartMethodResponseConverter : JsonConverter<SmartMethodRe
 		}
 	}
 
-internal sealed class ChildControlResultDto
+internal sealed class ChildControlResultDto<T>
 	{
 	[JsonPropertyName ("responseData")]
-	public ResponseEnvelope<SmartChildDeviceDto>? ResponseData { get; set; }
+	public ResponseEnvelope<T>? ResponseData { get; set; }
 	}

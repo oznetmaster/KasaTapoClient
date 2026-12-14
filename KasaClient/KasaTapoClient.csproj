@@ -10,7 +10,7 @@
 		<TargetFrameworks>net472;net10.0</TargetFrameworks>
 		<IsPackable>true</IsPackable>
 		<PackageId>KasaTapoClient</PackageId>
-		<Version>2.3.0</Version>
+		<Version>2.4.0</Version>
 		<Authors>Neil Colvin</Authors>
 		<Company>Neil Colvin</Company>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
@@ -21,13 +21,13 @@
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Description>Reusable Kasa/Tapo client library for .NET Framework 4.7.2 and .NET 10.</Description>
-		<PackageReleaseNotes># KasaTapoClient 2.3.0
+		<PackageReleaseNotes># KasaTapoClient 2.4.0
 
-- ChildDevice.IsAvailable exposes SMART hub-child availability.
-- Writes fail locally with DeviceUnavailableException when the hub confirms the child offline or omits it from a complete list.
-- Hub refreshes skip optional detail reads for children already reported offline.
+- Add on-demand KE100 temperature history for SMART hub children that advertise temp_record.
+- Preserve the 15-minute sample positions and missing readings in the typed history.
+- Update System.Text.Json to 10.0.16.
 
-See [release notes](https://github.com/oznetmaster/KasaTapoClient/blob/v2.3.0/release-notes/v2.3.0.md).
+See [release notes](https://github.com/oznetmaster/KasaTapoClient/blob/v2.4.0/release-notes/v2.4.0.md).
 </PackageReleaseNotes>
 		<!-- brings in System.Net.Http -->
 		<LangVersion>13.0</LangVersion>
@@ -64,7 +64,7 @@ See [release notes](https://github.com/oznetmaster/KasaTapoClient/blob/v2.3.0/re
 
 	<ItemGroup>
 		<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-		<PackageReference Include="System.Text.Json" Version="10.0.12" />
+		<PackageReference Include="System.Text.Json" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -1,9 +1,7 @@
-# KasaTapoClient 2.3.0
+# KasaTapoClient 2.4.0
 
-- `ChildDevice.IsAvailable` reports whether a SMART hub lists a child as online or offline. A complete list that omits the child reports it unavailable. Missing or unrecognized availability information is represented as `null`.
-- Writes to a child the hub has confirmed unavailable fail locally with `DeviceUnavailableException`. The exception derives from `InvalidOperationException`, so existing handlers for that type still apply. Writes can resume after the hub reports the child back online.
-- A hub refresh skips optional detail requests for children already reported offline. Failed or incomplete child-list reads cannot confirm a removal.
+The KE100 radiator thermostat valve exposes temperature history through its SMART hub when the child advertises `temp_record`. Check `child.Thermostat.SupportsTemperatureHistory` and call `GetTemperatureHistoryAsync` when that capability is available. The typed result preserves 15-minute sample positions and missing readings. Ordinary refreshes do not request history.
 
-The release targets .NET 10 and .NET Framework 4.7.2 and includes matching portable symbols. Regression tests use simulated SMART hub responses and cover offline writes, removal, recovery, unknown status and failed child-list reads.
+This release targets .NET 10 and .NET Framework 4.7.2, updates the .NET Framework System.Text.Json dependency to 10.0.16 and includes matching portable symbols. The KE100 regressions use simulated protocol responses. The T310 and T315 report the separate `temp_humidity_record` capability.
 
-[Upstream behavior reference](https://github.com/python-kasa/python-kasa/pull/1830).
+189 offline tests passed per framework and configuration in Debug and Release. Nine focused regressions passed on Crestron processor Mono. [Validation record](https://github.com/oznetmaster/KasaTapoClient/blob/v2.4.0/release-validation/v2.4.0.json)

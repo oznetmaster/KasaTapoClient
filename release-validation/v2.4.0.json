@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "version": "2.4.0",
+  "completedUtc": "2026-12-14T03:38:18.2035110Z",
+  "sourceBaseCommit": "50acb89ec03b33b79cf86bcc2c622324fe7b3934",
+  "sourceFileHashEncoding": "UTF-8 without BOM, LF line endings",
+  "systemTextJson": "10.0.16",
+  "validatedSourceFiles": [
+    {
+      "path": "KasaClient.Tests/HubChildAvailabilityTests.cs",
+      "sha256": "08068CDE666963844820E6DE0242A021F92BB140D845476A7C0CA2AD1037287D"
+    },
+    {
+      "path": "KasaClient/ChildTemperatureHistory.cs",
+      "sha256": "02AEF531ECE3F9CF05F58873F9B34C97E364AD527E0733F2885B69C870C79104"
+    },
+    {
+      "path": "KasaClient/Internal/DiscoveryClient.cs",
+      "sha256": "2E8E47E588ED279DDC8B83DD7BECB40854DF2D7C48AE849D5153677D5FDE03A2"
+    },
+    {
+      "path": "KasaClient/Internal/ResponseModels.cs",
+      "sha256": "3A15D2339BB1333B224C3E7F1C865EE20AED8C616E0212B150F7A90EEF5A17DD"
+    },
+    {
+      "path": "KasaClient/KasaDevice.Children.cs",
+      "sha256": "0298CF62AB13CF919E322BD71DCA9D68DF3F799D12CB8F455092F38E0A2ADF9B"
+    },
+    {
+      "path": "KasaClient/KasaTapoClient.csproj",
+      "sha256": "7A3A4F3926541BBEDF6CB201E8DE687DF7D4455A1E9E93AB6E60449327E0D6C9"
+    },
+    {
+      "path": "KasaClient/Modules.cs",
+      "sha256": "DF593A0898FFDFF9850EA8368FBBA0C8EFA2252E6FAF316AFCE3EA9544B713CB"
+    }
+  ],
+  "workstation": [
+    {
+      "framework": "net472",
+      "configuration": "Debug",
+      "passed": 189,
+      "failed": 0,
+      "skipped": 0,
+      "testReportSha256": [
+        "93CC197B642B0E1EA59DD9196DC9A97582F9617BBCBC27DAE0C607727A4EAF3A"
+      ]
+    },
+    {
+      "framework": "net10.0",
+      "configuration": "Debug",
+      "passed": 189,
+      "failed": 0,
+      "skipped": 0,
+      "testReportSha256": [
+        "506B6742A5E7179778E59D0E00A24948A782750AA5A7E73B06BFEDCB1DD841F8"
+      ]
+    },
+    {
+      "framework": "net472",
+      "configuration": "Release",
+      "passed": 189,
+      "failed": 0,
+      "skipped": 0,
+      "testReportSha256": [
+        "6019C5B356F1FECD799EF3B04B6D212C5DFE672DEC3B30282B123CF502FED011"
+      ]
+    },
+    {
+      "framework": "net10.0",
+      "configuration": "Release",
+      "passed": 189,
+      "failed": 0,
+      "skipped": 0,
+      "testReportSha256": [
+        "E579192915856544C992B2DAB4EDC8EAA38FB15AF006AC2832ED1F16882CF42B"
+      ]
+    }
+  ],
+  "processor": {
+    "runtime": "Crestron processor Mono",
+    "framework": "net472",
+    "configuration": "Debug",
+    "selectedPassed": 9,
+    "aggregatePassed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Focused offline regressions using a merged temporary test host and simulated protocol responses",
+    "testReportSha256": "331F6E904B8732FBE17F48E0B818B7551980DBB45DA3DB5E621F463CFB9F53BC",
+    "testPackageSha256": "0A09E3CF36EB5FD2B584F6614D72405C650477956D9B8216B5CB536F0D73CBBD",
+    "configurationPreserved": true,
+    "pairingsPreserved": true,
+    "temporaryInstanceRemoved": true,
+    "temporaryPackageRemoved": true,
+    "leaseReleased": true,
+    "cachedCatalogueEntryRetained": true,
+    "rebooted": false
+  }
+}

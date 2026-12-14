@@ -1248,6 +1248,9 @@ public sealed class ChildDevice
 	{
 	private readonly KasaDevice _parent;
 
+	internal Task<ChildTemperatureHistory> ReadTemperatureHistoryAsync (CancellationToken cancellationToken) =>
+		_parent.ReadChildTemperatureHistoryAsync (Id, cancellationToken);
+
 	internal ChildDevice (KasaDevice parent, ChildDeviceInfo childInfo)
 		{
 		_parent = parent;
@@ -1921,6 +1924,18 @@ public sealed class ChildThermostatModule
 	private readonly ChildDevice _child;
 
 	internal ChildThermostatModule (ChildDevice child) => _child = child;
+
+	/// <summary>Gets whether the child advertises temperature history.</summary>
+	/// <value>True when the hub reports the child's temperature-record component.</value>
+	public bool SupportsTemperatureHistory => KasaDevice.HasChildTemperatureHistory (_child.Info);
+
+	/// <summary>Reads the thermostat's stored temperature samples through its hub.</summary>
+	/// <param name="cancellationToken">Cancels the request.</param>
+	/// <returns>The reported samples in chronological order, including empty slots.</returns>
+	/// <exception cref="NotSupportedException">The child does not advertise temperature history.</exception>
+	/// <exception cref="DeviceUnavailableException">The hub reports the child offline or removed.</exception>
+	public Task<ChildTemperatureHistory> GetTemperatureHistoryAsync (CancellationToken cancellationToken = default) =>
+		_child.ReadTemperatureHistoryAsync (cancellationToken);
 
 	private ChildThermostatState? StateOrNull => _child.ThermostatState;
 

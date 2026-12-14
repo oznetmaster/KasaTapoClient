@@ -225,7 +225,8 @@ internal sealed class DiscoveryClient
 			return;
 			}
 
-		Task completedTask = await Task.WhenAny (receiveTask, Task.Delay (TimeSpan.FromSeconds (1))).ConfigureAwait (false);
+		using var delayCancellation = new CancellationTokenSource ();
+		Task completedTask = await Task.WhenAny (receiveTask, Task.Delay (TimeSpan.FromSeconds (1), delayCancellation.Token)).ConfigureAwait (false);
 		if (completedTask != receiveTask)
 			{
 			LogDiagnostic ($"[KasaTapoClient.Discovery:{diagnosticSessionId}] cleanup {protocol} receive remained pending after socket close");
@@ -234,6 +235,7 @@ internal sealed class DiscoveryClient
 
 		try
 			{
+			delayCancellation.Cancel ();
 			await receiveTask.ConfigureAwait (false);
 			LogDiagnostic ($"[KasaTapoClient.Discovery:{diagnosticSessionId}] cleanup {protocol} receive completed with a packet");
 			}

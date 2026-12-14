@@ -94,7 +94,7 @@ public sealed partial class KasaDevice
 		out KasaResponseParser.SmartChildDeviceDto? mergedChild)
 		{
 		mergedChild = null;
-		ResponseEnvelope<ChildControlResultDto> envelope = WireJson.Read<ResponseEnvelope<ChildControlResultDto>> (childResponseJson);
+		var envelope = WireJson.Read<ResponseEnvelope<ChildControlResultDto<KasaResponseParser.SmartChildDeviceDto>>> (childResponseJson);
 		ResponseEnvelope<KasaResponseParser.SmartChildDeviceDto>? response = envelope.Result?.ResponseData;
 		if (envelope.ErrorCode is not (null or 0) || response?.ErrorCode is not (null or 0) || response?.Result is not KasaResponseParser.SmartChildDeviceDto update) return false;
 		if (update.Responses is not null)

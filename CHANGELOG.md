@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/
 
 Dated entries record shipped features, fixes, compatibility and runtime dependency changes; an Unreleased entry describes the next prepared version. See [development and validation history](DEVELOPMENT-HISTORY.md) for tests, CI, build tooling and work not yet released.
 
+## [2.4.0](https://github.com/oznetmaster/KasaTapoClient/releases/tag/v2.4.0) — 2026-12-14
+
+- Add on-demand temperature history for KE100 hub children that advertise `temp_record`. The typed history preserves 15-minute sample positions and missing readings.
+- Cancel the discovery cleanup timer when the socket receive finishes first.
+- Update System.Text.Json to 10.0.16.
+
+See the [release notes](release-notes/v2.4.0.md).
+
 ## [2.3.0](https://github.com/oznetmaster/KasaTapoClient/releases/tag/v2.3.0) — 2026-12-07
 
 - Expose SMART hub-child availability through `ChildDevice.IsAvailable`. Unknown status is nullable.

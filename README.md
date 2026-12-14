@@ -11,6 +11,13 @@ TP-Link, Kasa, and Tapo are trademarks of their respective owners. This project 
 
 See [CHANGELOG.md](https://github.com/oznetmaster/KasaTapoClient/blob/main/CHANGELOG.md) for a summary of all release history, or the [GitHub releases](https://github.com/oznetmaster/KasaTapoClient/releases) page for full per-version details and build assets.
 
+## Changes in 2.4.0
+
+- Read on-demand temperature history for KE100 radiator valves on compatible SMART hubs.
+- Update the .NET Framework System.Text.Json dependency to 10.0.16.
+
+See the [2.4.0 release notes](release-notes/v2.4.0.md).
+
 ## Changes in 2.3.0
 
 - Report SMART hub-child availability through `ChildDevice.IsAvailable`.
@@ -342,6 +349,8 @@ if (device.LightTransition.SupportsChangeTransition)
 The equivalent console commands are `host <address> light segments <0-50>` and `host <address> light transition-change <on|off>`. These new action names require exact spelling so all existing action abbreviations retain their meaning. Status output includes these settings when available.
 
 Legacy IOT devices using KLAP select v2 authentication when discovery advertises login version 2 or later. Legacy devices with no login version, or version 1, retain v1 authentication; SMART-family KLAP behavior remains unchanged. These additions preserve existing public APIs. Thermostat `hold_on`, `shutdown` and other TRV flags continue to be available through the existing typed child `States` lists.
+
+After refreshing the hub, check `child.Thermostat.SupportsTemperatureHistory` before calling `await child.Thermostat.GetTemperatureHistoryAsync(cancellationToken)`. Supported KE100 firmware exposes the previous 24 hours in 15-minute slots, oldest first. Empty slots appear as `null`; the result carries the last temperature unit reported by the thermostat. History is fetched on demand and adds no queries to normal hub polling. [Protocol reference](https://github.com/python-kasa/python-kasa/blob/0.13.0/kasa/smart/modules/temperaturerecords.py)
 
 To exercise per-device serialization from the console, run concurrent updates against one connected device:
 

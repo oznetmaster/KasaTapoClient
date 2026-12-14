@@ -113,6 +113,56 @@ public sealed class HubChildAvailabilityTests
 		Assert.That (child.Info, Is.Not.Null);
 		}
 
+	[Test]
+	public async Task Ke100HistoryIsOnDemandAndPreservesMissingAndNegativeSamples ()
+		{
+		const string trv = """{"device_id":"child","model":"KE100","category":"subg.trv","temp_unit":"celsius","status":"online"}""";
+		const string components = """{"device_id":"child","component_list":[{"id":"temp_record","ver_code":1}]}""";
+		const string records = """{"error_code":0,"result":{"responseData":{"error_code":0,"result":{"temp_data":[-1000,-15,0,201,null]}}}}""";
+		var transport = new FakeDeviceTransport (sendResponses: [HubResponse (trv, components), records]);
+		using var hub = CreateHub (transport);
+		await hub.UpdateAsync ();
+		var thermostat = hub.GetChildDevice ("child")!.Thermostat;
+
+		Assert.That (thermostat.SupportsTemperatureHistory, Is.True);
+		Assert.That (transport.SentCommands, Has.Count.EqualTo (1));
+		Assert.That (transport.SentCommands[0], Does.Not.Contain ("get_temperature_records"));
+		var history = await thermostat.GetTemperatureHistoryAsync ();
+
+		Assert.That (transport.SentCommands, Has.Count.EqualTo (2));
+		Assert.That (transport.SentCommands[1], Does.Contain ("\"control_child\"").And.Contain ("\"device_id\":\"child\"")
+			.And.Contain ("\"get_temperature_records\""));
+		Assert.That (ChildTemperatureHistory.SampleInterval, Is.EqualTo (TimeSpan.FromMinutes (15)));
+		Assert.That (history.Unit, Is.EqualTo ("celsius"));
+		Assert.That (history.Temperatures, Is.EqualTo (new double?[] { null, -1.5, 0, 20.1, null }));
+		}
+
+	[Test]
+	public async Task Ke100HistoryWithoutAdvertisedComponentDoesNotQueryTheDevice ()
+		{
+		var transport = new FakeDeviceTransport (sendResponses: [HubResponse (ONLINE)]);
+		using var hub = CreateHub (transport);
+		await hub.UpdateAsync ();
+		var thermostat = hub.GetChildDevice ("child")!.Thermostat;
+
+		Assert.That (thermostat.SupportsTemperatureHistory, Is.False);
+		await Assert.ThatAsync (() => thermostat.GetTemperatureHistoryAsync (), Throws.TypeOf<NotSupportedException> ());
+		Assert.That (transport.SentCommands, Has.Count.EqualTo (1));
+		}
+
+	[Test]
+	public async Task Ke100HistoryRejectsAnErrorFromTheChild ()
+		{
+		const string components = """{"device_id":"child","component_list":[{"id":"temp_record","ver_code":1}]}""";
+		const string error = """{"error_code":0,"result":{"responseData":{"error_code":-1002}}}""";
+		var transport = new FakeDeviceTransport (sendResponses: [HubResponse (ONLINE, components), error]);
+		using var hub = CreateHub (transport);
+		await hub.UpdateAsync ();
+
+		await Assert.ThatAsync (() => hub.GetChildDevice ("child")!.Thermostat.GetTemperatureHistoryAsync (),
+			Throws.TypeOf<InvalidDataException> ());
+		}
+
 	private static KasaDevice CreateHub (FakeDeviceTransport transport) => new (
 		new DeviceConfiguration ("127.0.0.1", connectionOptions: new DeviceConnectionOptions (
 			connectionParameters: new DeviceConnectionParameters (DeviceFamilyKind.SmartTapoHub, DeviceEncryptionKind.Aes))), transport);
